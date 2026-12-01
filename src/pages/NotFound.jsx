@@ -1,8 +1,10 @@
 import { Button } from 'antd'
 import { Link } from 'react-router-dom'
 import IconTile from '../components/IconTile'
+import usePageTitle from '../utils/usePageTitle'
 
 export default function NotFound() {
+  usePageTitle('Page not found')
   return (
     <section className="section bg-light">
       <div className="container-x text-center py-10">

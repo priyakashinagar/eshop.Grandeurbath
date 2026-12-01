@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Tabs, Form, Input, Button, Alert, App } from 'antd'
 import { Package, Heart, Truck, BadgePercent } from 'lucide-react'
-import { login, signup } from '../api'
+import { login, signup, requestOtp, verifyOtp } from '../api'
 import { useShop } from '../store/shopContext'
 
 const perks = [
@@ -20,6 +20,9 @@ export default function Login() {
   const [tab, setTab] = useState(params.get('tab') === 'signup' ? 'signup' : 'login')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [withOtp, setWithOtp] = useState(false)
+  const [otpFor, setOtpFor] = useState('') // mobile/email the code was sent for
+  const [otpForm] = Form.useForm()
   const from = params.get('from') || '/'
 
   if (user) return <Navigate to={from} replace />
@@ -35,7 +38,59 @@ export default function Login() {
     navigate(from, { replace: true })
   }
 
-  const loginForm = (
+  const sendCode = async (id) => {
+    setLoading(true)
+    setError('')
+    const res = await requestOtp(id)
+    setLoading(false)
+    if (!res.ok) {
+      setError(res.message)
+      return
+    }
+    setOtpFor(id)
+    message.success(res.message)
+  }
+
+  const switchLogin = (
+    <p className="mt-3 text-center text-sm">
+      <button type="button" onClick={() => { setWithOtp((x) => !x); setOtpFor(''); setError('') }} className="cursor-pointer font-bold text-primary-dark">
+        {withOtp ? 'Login with password instead' : 'Login with OTP instead'}
+      </button>
+    </p>
+  )
+
+  const otpLoginForm = (
+    <Form
+      form={otpForm}
+      layout="vertical"
+      requiredMark={false}
+      onFinish={async (v) => {
+        if (!otpFor) return sendCode(v.id.trim())
+        setLoading(true)
+        setError('')
+        done(await verifyOtp(otpFor, v.code), 'Welcome back!')
+      }}
+    >
+      <Form.Item name="id" label="Mobile number or email" rules={[{ required: true, message: 'Please enter your mobile number or email' }]}>
+        <Input size="large" placeholder="10 digit mobile or email" autoComplete="username" disabled={Boolean(otpFor)} />
+      </Form.Item>
+      {otpFor && (
+        <>
+          <Form.Item name="code" label="6 digit code from your email" rules={[{ required: true, pattern: /^[0-9]{6}$/, message: 'Enter the 6 digit code' }]}>
+            <Input.OTP size="large" length={6} />
+          </Form.Item>
+          <p className="-mt-3 mb-4 flex justify-between text-sm">
+            <button type="button" onClick={() => { setOtpFor(''); otpForm.resetFields(['code']) }} className="cursor-pointer font-bold text-primary-dark">Change number</button>
+            <button type="button" onClick={() => sendCode(otpFor)} className="cursor-pointer font-bold text-primary-dark">Resend code</button>
+          </p>
+        </>
+      )}
+      <Button type="primary" size="large" htmlType="submit" block loading={loading}>{otpFor ? 'Verify and login' : 'Send code'}</Button>
+      {switchLogin}
+    </Form>
+  )
+
+  const loginForm = withOtp ? otpLoginForm : (
     <Form layout="vertical" requiredMark={false} onFinish={async (v) => { setLoading(true); setError(''); done(await login(v), 'Welcome back!') }}>
       <Form.Item name="id" label="Mobile number or email" rules={[{ required: true, message: 'Please enter your mobile number or email' }]}>
         <Input size="large" placeholder="10 digit mobile or email" autoComplete="username" />
@@ -45,7 +100,8 @@ export default function Login() {
       </Form.Item>
       <p className="-mt-3 mb-4 text-right text-sm"><Link to="/forgot-password" className="font-bold text-primary-dark">Forgot password?</Link></p>
       <Button type="primary" size="large" htmlType="submit" block loading={loading}>Login</Button>
-      <p className="mt-4 text-center text-sm">
+      {switchLogin}
+      <p className="mt-2 text-center text-sm">
         New here? <button type="button" onClick={() => { setTab('signup'); setError('') }} className="cursor-pointer font-bold text-primary-dark">Create an account</button>
       </p>
     </Form>

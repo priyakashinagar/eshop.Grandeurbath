@@ -12,8 +12,9 @@ import { getProducts, getStorefront } from './api'
 
 // Before the app renders: load the products the admin allows on the website, and everything else the
 // admin manages (categories, brands, banners, coupons, store settings, company details, FAQs, policies,
-// testimonials, page sections). Whatever fails keeps the built-in sample data.
-const [products, storefront] = await Promise.allSettled([getProducts(), getStorefront()])
+// testimonials, page sections). Whatever fails or takes longer than 10 seconds keeps the built-in sample data.
+const timeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('API timed out')), 10000))])
+const [products, storefront] = await Promise.allSettled([timeout(getProducts()), timeout(getStorefront())])
 
 if (products.status === 'fulfilled') setCatalog(products.value)
 else {

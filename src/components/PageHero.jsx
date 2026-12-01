@@ -2,8 +2,10 @@ import { Breadcrumb } from 'antd'
 import { Link } from 'react-router-dom'
 import Tilt from './Tilt'
 import { photo } from '../data/content'
+import usePageTitle from '../utils/usePageTitle'
 
 export default function PageHero({ title, text, crumb, img }) {
+  usePageTitle(typeof title === 'string' ? title : crumb)
   return (
     <section className="relative overflow-hidden bg-secondary">
       <img src={photo(img, 1920)} alt="" className="kenburns absolute inset-0 h-full w-full object-cover" />

@@ -1,4 +1,5 @@
 import { Steps, Tag } from 'antd'
+import { Truck } from 'lucide-react'
 import { orderStages, orderStage } from '../../api'
 import ProductImage from './ProductImage'
 import { inr } from '../../utils/pricing'
@@ -16,13 +17,26 @@ export function OrderTimeline({ order }) {
   if (stage < 0) {
     return <p className="rounded-lg bg-[#FFF1F0] px-4 py-3 text-sm font-semibold text-sale">This order was cancelled on {fmtDate(order.cancelledAt || order.createdAt)}. Any online payment is refunded in 5 to 7 working days.</p>
   }
+  const s = order.shipment
+  const delivered = order.status === 'delivered'
   return (
-    <Steps
-      size="small"
-      current={stage}
-      responsive
-      items={orderStages.map((t, i) => ({ title: t, content: i === 0 ? fmtDate(order.createdAt) : undefined }))}
-    />
+    <>
+      <Steps
+        size="small"
+        current={stage}
+        responsive
+        items={orderStages.map((t, i) => ({ title: t, content: i === 0 ? fmtDate(order.createdAt) : i === orderStages.length - 1 && delivered && order.deliveredAt ? fmtDate(order.deliveredAt) : undefined }))}
+      />
+      {(s || (order.expectedBy && !delivered)) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-lg bg-soft px-4 py-3 text-sm ring-1 ring-line">
+          <Truck size={18} className="shrink-0 text-primary-dark" />
+          {order.expectedBy && !delivered && <span>Expected delivery by <b className="text-heading">{fmtDate(order.expectedBy)}</b></span>}
+          {s?.courier && <span>Courier: <b className="text-heading">{s.courier}</b></span>}
+          {s?.awb && <span>Tracking no: <b className="text-heading">{s.awb}</b></span>}
+          {s?.trackingUrl && <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-primary-dark">Track on courier website</a>}
+        </div>
+      )}
+    </>
   )
 }
 

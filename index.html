@@ -8,10 +8,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#AE7714" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Grandeur Bath" />
+    <meta property="og:title" content="Grandeur Bath - Luxury Bath and Kitchen Fittings" />
+    <meta property="og:description" content="Luxury showers, faucets, tub spouts, wash basins and kitchen fittings for homes, hotels and projects." />
+    <meta property="og:image" content="/favicon.png" />
     <title>Grandeur Bath - Luxury Bath and Kitchen Fittings</title>
+    <style>
+      /* Loading screen while the store loads; hidden as soon as the app (or a pre-rendered page) fills #root */
+      #boot { display: none; position: fixed; inset: 0; place-items: center; background: #fff; font-family: 'DM Sans', sans-serif; color: #8a5c0b; }
+      #root:empty + #boot { display: grid; }
+      #boot i { display: block; width: 42px; height: 42px; margin: 0 auto 14px; border: 4px solid #f1e4c8; border-top-color: #ae7714; border-radius: 50%; animation: boot-spin 0.8s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot"><div><i></i><b>Grandeur Bath</b></div></div>
+    <noscript>Please enable JavaScript to shop on Grandeur Bath.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -27,6 +27,7 @@ function useStored(key, fallback) {
 }
 
 const MAX_COMPARE = 4
+const MAX_RECENT = 12
 
 export default function ShopProvider({ children }) {
   const { message } = App.useApp()
@@ -39,6 +40,7 @@ export default function ShopProvider({ children }) {
   const [orders, setOrders] = useStored('gb-orders', [])
   const [pincode, setPincode] = useStored('gb-pincode', null)
   const [coupon, setCoupon] = useStored('gb-coupon', '')
+  const [recent, setRecent] = useStored('gb-recent', [])
   const [pincodeOpen, setPincodeOpen] = useState(false)
 
   // Check the saved login once on start: refreshes the profile, or logs out if the token expired or the account was blocked
@@ -118,6 +120,10 @@ export default function ShopProvider({ children }) {
       },
       clearCompare: () => setCompare([]),
 
+      // Recently viewed products, newest first
+      recentProducts: recent.map(findProduct).filter(Boolean),
+      addRecent: (id) => setRecent((list) => (list[0] === id ? list : [id, ...list.filter((x) => x !== id)].slice(0, MAX_RECENT))),
+
       user,
       // Called after login/signup: merges the cart saved on the account with this device's cart
       signIn: async (u) => {
@@ -174,7 +180,7 @@ export default function ShopProvider({ children }) {
       coupon,
       setCoupon,
     }
-  }, [cart, wishlist, compare, user, orders, pincode, coupon, pincodeOpen, message, setCart, setWishlist, setCompare, setUser, setOrders, setPincode, setCoupon])
+  }, [cart, wishlist, compare, recent, user, orders, pincode, coupon, pincodeOpen, message, setCart, setWishlist, setCompare, setRecent, setUser, setOrders, setPincode, setCoupon])
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>
 }

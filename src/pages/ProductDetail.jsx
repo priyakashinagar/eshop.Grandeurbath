@@ -10,7 +10,7 @@ import { RatingPill, StockLabel } from '../components/ProductCard'
 import NotFound from './NotFound'
 import { photo } from '../data/content'
 import { findProduct, findSub, products, coupons, delivery } from '../data/shop'
-import { getReviews, addReview, getQuestions, askQuestion } from '../api'
+import { getReviews, addReview, getQuestions, askQuestion, markHelpful, notifyMe } from '../api'
 import { useShop } from '../store/shopContext'
 import { useQuote } from '../components/quoteContext'
 import { inr } from '../utils/pricing'
@@ -110,6 +110,50 @@ function useProductList(load, id, field) {
   return [state.list, setList, state.id !== id, state.meta]
 }
 
+// Reviews this browser already marked helpful, so each shopper votes once
+const VOTES_KEY = 'gb-helpful'
+const loadVotes = () => {
+  try {
+    return JSON.parse(localStorage.getItem(VOTES_KEY)) || []
+  } catch {
+    return []
+  }
+}
+
+function HelpfulButton({ review }) {
+  const { message } = App.useApp()
+  const [count, setCount] = useState(review.helpful || 0)
+  const [voted, setVoted] = useState(() => loadVotes().includes(review.id))
+  const vote = async () => {
+    if (voted) return
+    setVoted(true)
+    setCount((n) => n + 1)
+    const res = await markHelpful(review.id)
+    if (!res.ok) {
+      setVoted(false)
+      setCount((n) => n - 1)
+      message.error(res.message)
+      return
+    }
+    setCount(res.helpful)
+    try {
+      localStorage.setItem(VOTES_KEY, JSON.stringify([...loadVotes(), review.id].slice(-500)))
+    } catch {
+      // storage unavailable
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={vote}
+      disabled={voted}
+      className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${voted ? 'text-primary-dark' : 'cursor-pointer text-body hover:text-primary-dark'}`}
+    >
+      <ThumbsUp size={13} fill={voted ? 'currentColor' : 'none'} /> Helpful{count > 0 ? ` (${count})` : ''}
+    </button>
+  )
+}
+
 function Reviews({ p }) {
   const { message } = App.useApp()
   const [form] = Form.useForm()
@@ -184,9 +228,7 @@ function Reviews({ p }) {
               <span className="ml-auto text-xs">{new Date(r.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </div>
             <p className="mt-1.5 text-[15px] leading-relaxed text-heading/85">{r.text}</p>
-            <button type="button" className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-body hover:text-primary-dark">
-              <ThumbsUp size={13} /> Helpful
-            </button>
+            <HelpfulButton review={r} />
           </li>
         ))}
       </ul>
@@ -288,6 +330,39 @@ function BoughtTogether({ p }) {
   )
 }
 
+// Out of stock: the customer leaves an email and gets one message when stock is back
+function NotifyMe({ p }) {
+  const { message } = App.useApp()
+  const { user } = useShop()
+  const [sending, setSending] = useState(false)
+  const [done, setDone] = useState(false)
+  if (done) return <p className="mt-4 rounded-xl bg-soft p-4 text-sm font-semibold text-new ring-1 ring-line">We will email you as soon as this product is back in stock.</p>
+  return (
+    <Form
+      layout="inline"
+      className="!mt-4 gap-2 rounded-xl bg-soft p-4 ring-1 ring-line"
+      initialValues={{ email: user?.email }}
+      onFinish={async ({ email }) => {
+        setSending(true)
+        const res = await notifyMe(p.id, email)
+        setSending(false)
+        if (!res.ok) {
+          message.error(res.message)
+          return
+        }
+        if (res.inStock) message.info(res.message)
+        else setDone(true)
+      }}
+    >
+      <p className="mb-2 w-full font-bold text-heading">Out of stock. Get an email when it is back</p>
+      <Form.Item name="email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]} className="!m-0 min-w-[220px] flex-1">
+        <Input size="large" placeholder="name@email.com" autoComplete="email" />
+      </Form.Item>
+      <Button type="primary" size="large" htmlType="submit" loading={sending}>Notify me</Button>
+    </Form>
+  )
+}
+
 export default function ProductDetail() {
   const { id } = useParams()
   const p = findProduct(id)
@@ -297,12 +372,14 @@ export default function ProductDetail() {
 function Detail({ p }) {
   const navigate = useNavigate()
   const { message } = App.useApp()
-  const { addToCart, toggleWishlist, inWishlist, toggleCompare, inCompare } = useShop()
+  const { addToCart, toggleWishlist, inWishlist, toggleCompare, inCompare, addRecent, recentProducts } = useShop()
   const { add: addToQuote } = useQuote()
   const [qty, setQty] = useState(1)
   const sub = findSub(p.cat)
   const soldOut = p.stock <= 0
   const liked = inWishlist(p.id)
+  useEffect(() => addRecent(p.id), [p.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const recentOthers = recentProducts.filter((x) => x.id !== p.id)
   const related = products.filter((x) => x.cat === p.cat && x.id !== p.id).concat(products.filter((x) => x.group === p.group && x.cat !== p.cat)).slice(0, 10)
 
   const share = async () => {
@@ -386,6 +463,8 @@ function Detail({ p }) {
               </Button>
             </div>
 
+            {soldOut && <NotifyMe p={p} />}
+
             <div className="mt-3 flex flex-wrap gap-2">
               <Button icon={<Heart size={16} fill={liked ? 'currentColor' : 'none'} />} danger={liked} onClick={() => toggleWishlist(p.id)}>
                 {liked ? 'Wishlisted' : 'Add to wishlist'}
@@ -439,6 +518,13 @@ function Detail({ p }) {
           <div className="mt-10">
             <h2 className="mb-4 text-[22px] font-bold md:text-[26px]">Related products</h2>
             <ProductRail list={related} />
+          </div>
+        )}
+
+        {recentOthers.length > 0 && (
+          <div className="mt-10">
+            <h2 className="mb-4 text-[22px] font-bold md:text-[26px]">Recently viewed</h2>
+            <ProductRail list={recentOthers} />
           </div>
         )}
       </section>

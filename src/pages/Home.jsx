@@ -6,6 +6,7 @@ import { Autoplay, Pagination } from 'swiper/modules'
 import { ArrowRight, Clock, Zap, Gift } from 'lucide-react'
 import SectionHead from '../components/shop/SectionHead'
 import ProductRail from '../components/shop/ProductRail'
+import usePageTitle from '../utils/usePageTitle'
 import ProductImage, { ProductArt } from '../components/shop/ProductImage'
 import ProductCard from '../components/ProductCard'
 import WhyUs from '../sections/WhyUs'
@@ -297,11 +298,24 @@ function Brands() {
   )
 }
 
+function RecentlyViewed() {
+  const { recentProducts } = useShop()
+  if (!recentProducts.length) return null
+  return (
+    <section className="container-x pt-12">
+      <SectionHead title="Recently Viewed" text="Pick up where you left off" />
+      <ProductRail list={recentProducts} />
+    </section>
+  )
+}
+
 export default function Home() {
+  usePageTitle()
   return (
     <>
       <HeroBanners />
       <CategoryStrip />
+      <RecentlyViewed />
       <ShopByCategory />
       <Trending />
       <SpecialOffers />

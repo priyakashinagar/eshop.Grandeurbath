@@ -63,6 +63,8 @@ export const getStorefront = () => call('/storefront')
 export const getReviews = (id) => call(`/products/${encodeURIComponent(id)}/reviews`)
 export const addReview = (id, review) => call(`/products/${encodeURIComponent(id)}/reviews`, { method: 'POST', body: review })
 export const getQuestions = (id) => call(`/products/${encodeURIComponent(id)}/questions`)
+export const notifyMe = (id, email) => call(`/products/${encodeURIComponent(id)}/notify`, { method: 'POST', body: { email } })
+export const markHelpful = (reviewId) => call(`/reviews/${encodeURIComponent(reviewId)}/helpful`, { method: 'POST' })
 export const askQuestion = (id, q) => call(`/products/${encodeURIComponent(id)}/questions`, { method: 'POST', body: { q } })
 
 /* Delivery and coupons */
@@ -84,6 +86,9 @@ async function withToken(promise) {
 }
 
 export const signup = ({ name, mobile, email, password }) => withToken(call('/auth/signup', { method: 'POST', body: { name, mobile, email, password } }))
+// Login with a 6 digit code emailed to the account
+export const requestOtp = (id) => call('/auth/otp/request', { method: 'POST', body: { id } })
+export const verifyOtp = (id, code) => withToken(call('/auth/otp/verify', { method: 'POST', body: { id, code } }))
 export const login = ({ id, password }) => withToken(call('/auth/login', { method: 'POST', body: { id, password } }))
 export const getMe = () => call('/me')
 export const updateMe = (data) => call('/me', { method: 'PUT', body: data })
