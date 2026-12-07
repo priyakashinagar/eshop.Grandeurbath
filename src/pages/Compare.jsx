@@ -15,13 +15,13 @@ const rows = [
   ['Rating', (p) => `${p.rating} ★ (${p.reviews})`],
   ['Brand', (p) => p.brand],
   ['Type', (p) => p.type],
-  ['Size', (p) => p.size],
+  ['Size', (p) => p.size || '—'],
   ['Capacity', (p) => p.capacity || '—'],
-  ['Material', (p) => p.material],
+  ['Material', (p) => p.material || '—'],
   ['Color', (p) => p.color],
-  ['Dimensions (mm)', (p) => p.dims.join(' × ')],
-  ['Weight', (p) => `${p.weight} kg`],
-  ['Warranty', (p) => p.warranty],
+  ['Dimensions (mm)', (p) => (p.dims ? p.dims.join(' × ') : '—')],
+  ['Weight', (p) => (p.weight ? `${p.weight} kg` : '—')],
+  ['Warranty', (p) => p.warranty || 'Brand warranty'],
   ['Availability', (p) => <StockLabel stock={p.stock} />],
 ]
 

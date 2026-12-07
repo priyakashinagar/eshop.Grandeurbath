@@ -73,15 +73,15 @@ function Specs({ p }) {
     ['Brand', p.brand],
     ['SKU / Product ID', p.code],
     ['Product type', p.type],
-    ['Dimensions (L × W × H)', `${p.dims[0]} × ${p.dims[1]} × ${p.dims[2]} mm`],
-    ['Weight', `${p.weight} kg`],
+    ['Series', p.series],
+    ['Dimensions (L × W × H)', p.dims && `${p.dims[0]} × ${p.dims[1]} × ${p.dims[2]} mm`],
+    ['Weight', p.weight && `${p.weight} kg`],
     ['Material', p.material],
     ['Color / Finish', p.color],
     ['Size', p.size],
-    ...(p.capacity ? [['Capacity', p.capacity]] : []),
+    ['Capacity', p.capacity],
     ['Warranty', p.warranty],
-    ['Country of origin', 'India'],
-  ]
+  ].filter(([, v]) => v)
   return (
     <table className="w-full overflow-hidden rounded-xl text-sm ring-1 ring-line">
       <tbody>
@@ -169,9 +169,9 @@ function Reviews({ p }) {
     <div className="grid gap-8 lg:grid-cols-[300px_1fr]">
       <div>
         <div className="rounded-xl bg-soft p-5 text-center ring-1 ring-line">
-          <p className="text-5xl font-extrabold text-heading">{p.rating.toFixed(1)}</p>
+          <p className="text-5xl font-extrabold text-heading">{p.reviews ? p.rating.toFixed(1) : '–'}</p>
           <Rate disabled allowHalf value={p.rating} className="!text-base" />
-          <p className="text-sm">Based on {p.reviews} ratings</p>
+          <p className="text-sm">{p.reviews ? `Based on ${p.reviews} ratings` : 'No ratings yet'}</p>
           <div className="mt-4 space-y-1.5">
             {bars.map((b) => (
               <div key={b.s} className="flex items-center gap-2 text-xs font-semibold">
@@ -375,7 +375,7 @@ function Detail({ p }) {
   const { addToCart, toggleWishlist, inWishlist, toggleCompare, inCompare, addRecent, recentProducts } = useShop()
   const { add: addToQuote } = useQuote()
   const [qty, setQty] = useState(1)
-  const sub = findSub(p.cat)
+  const sub = findSub(p.cat) || { key: p.cat, label: p.type || 'Products', group: p.group, groupLabel: 'Products' }
   const soldOut = p.stock <= 0
   const liked = inWishlist(p.id)
   useEffect(() => addRecent(p.id), [p.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -421,9 +421,9 @@ function Detail({ p }) {
             <Link to={`/products?brand=${encodeURIComponent(p.brand)}`} className="text-sm font-bold uppercase tracking-wider text-primary-dark">{p.brand}</Link>
             <h2 className="mt-1 text-2xl font-bold leading-snug md:text-[28px]">{p.name}</h2>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <a href="#reviews"><RatingPill rating={p.rating} reviews={`${p.reviews} ratings`} /></a>
+              {p.reviews > 0 && <a href="#reviews"><RatingPill rating={p.rating} reviews={`${p.reviews} ratings`} /></a>}
               <span>SKU: <b className="text-heading">{p.code}</b></span>
-              <span>{p.sold}+ sold</span>
+              {p.sold > 0 && <span>{p.sold}+ sold</span>}
             </div>
 
             <div className="mt-4 rounded-xl bg-soft p-4 ring-1 ring-line">
@@ -436,7 +436,7 @@ function Detail({ p }) {
                   </>
                 )}
               </div>
-              <p className="mt-1 text-xs">Inclusive of all taxes. You save <b className="text-new">{inr(p.mrp - p.price)}</b></p>
+              <p className="mt-1 text-xs">Inclusive of all taxes.{p.mrp > p.price && <> You save <b className="text-new">{inr(p.mrp - p.price)}</b></>}</p>
               <div className="mt-3"><StockLabel stock={p.stock} className="!text-sm" /></div>
             </div>
 
@@ -482,7 +482,7 @@ function Detail({ p }) {
             </div>
 
             <ul className="m-0 mt-5 grid list-none grid-cols-3 gap-2 p-0 text-center text-xs font-semibold text-heading">
-              <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><ShieldCheck size={22} className="mx-auto mb-1 text-primary-dark" />{p.warranty} warranty</li>
+              <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><ShieldCheck size={22} className="mx-auto mb-1 text-primary-dark" />{p.warranty ? `${p.warranty} warranty` : 'Brand warranty'}</li>
               <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><RotateCcw size={22} className="mx-auto mb-1 text-primary-dark" />{delivery.returnDays} day replacement</li>
               <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><Truck size={22} className="mx-auto mb-1 text-primary-dark" />Free above ₹{delivery.freeAbove.toLocaleString('en-IN')}</li>
             </ul>
@@ -491,7 +491,7 @@ function Detail({ p }) {
               <p className="mb-2 font-bold text-heading">Key highlights</p>
               <ul className="m-0 list-disc space-y-1 pl-5 text-[15px]">
                 {p.highlights.map((h) => <li key={h}>{h}</li>)}
-                <li>Dimensions: {p.dims.join(' × ')} mm · Weight {p.weight} kg</li>
+                {p.dims && <li>Dimensions: {p.dims.join(' × ')} mm{p.weight ? ` · Weight ${p.weight} kg` : ''}</li>}
               </ul>
             </div>
           </div>

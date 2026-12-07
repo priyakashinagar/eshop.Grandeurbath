@@ -17,10 +17,12 @@ import { groups, subcategories, products, heroSlides, sideBanners, brands, combo
 import { useShop } from '../store/shopContext'
 import { inr } from '../utils/pricing'
 
-const bestSellers = [...products].sort((a, b) => b.sold - a.sold).slice(0, 10)
-const newArrivals = [...products].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 10)
-const mostPopular = [...products].sort((a, b) => b.rating * b.reviews - a.rating * a.reviews).slice(0, 10)
-const bigDeals = [...products].filter((p) => p.stock > 0).sort((a, b) => b.off - a.off)
+// Ties (e.g. new real products with no sales yet) go to products that have a photo and stock
+const showcase = (a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0) || (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0)
+const bestSellers = [...products].sort((a, b) => b.sold - a.sold || showcase(a, b)).slice(0, 10)
+const newArrivals = [...products].sort((a, b) => b.added.localeCompare(a.added) || showcase(a, b)).slice(0, 10)
+const mostPopular = [...products].sort((a, b) => b.rating * b.reviews - a.rating * a.reviews || showcase(a, b)).slice(0, 10)
+const bigDeals = [...products].filter((p) => p.stock > 0 && p.off > 0).sort((a, b) => b.off - a.off)
 
 function HeroBanners() {
   return (
@@ -197,6 +199,7 @@ function DealOfTheDay() {
 }
 
 function SpecialOffers() {
+  if (!bigDeals.length) return null
   return (
     <section className="container-x pt-12">
       <SectionHead title="Special Offers" text="Discounted products and limited-time deals" to="/offers" />
@@ -215,11 +218,14 @@ function SpecialOffers() {
 function Combos() {
   const { addToCart } = useShop()
   const { message } = App.useApp()
+  // A combo needs at least two of its products on the website
+  const ready = combos.filter((c) => c.items.map(findProduct).filter(Boolean).length >= 2)
+  if (!ready.length) return null
   return (
     <section className="container-x pt-12">
       <SectionHead title="Combo Offers" text="Buy together and save extra on every set" />
       <div className="grid gap-4 md:grid-cols-3">
-        {combos.map((c) => {
+        {ready.map((c) => {
           const items = c.items.map(findProduct).filter(Boolean)
           const sum = items.reduce((t, p) => t + p.price, 0)
           const comboPrice = Math.round((sum * (1 - c.extra / 100)) / 10) * 10

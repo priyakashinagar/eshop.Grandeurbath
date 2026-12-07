@@ -12,6 +12,7 @@ export function StockLabel({ stock, className = '' }) {
 }
 
 export function RatingPill({ rating, reviews }) {
+  if (!rating) return null
   return (
     <span className="inline-flex items-center gap-1.5 text-xs">
       <span className="inline-flex items-center gap-0.5 rounded bg-new px-1.5 py-0.5 font-bold text-white">

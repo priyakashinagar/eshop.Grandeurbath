@@ -19,7 +19,9 @@ const sorts = [
   { value: 'discount', label: 'Biggest Discount' },
 ]
 
+// Relevance: products in stock and with a photo first, then the admin's order
 const sorters = {
+  relevance: (a, b) => (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0),
   'price-asc': (a, b) => a.price - b.price,
   'price-desc': (a, b) => b.price - a.price,
   popular: (a, b) => b.sold - a.sold,

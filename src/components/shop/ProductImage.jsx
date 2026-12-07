@@ -91,7 +91,7 @@ export default function ProductImage({ p, index = 0, width = 600, className = ''
 
   return (
     <div className={`overflow-hidden bg-soft ${className}`}>
-      <img src={photo(id, width)} alt={p.name || p.label || ''} loading="lazy" onError={() => setFailed(true)} className={`h-full w-full object-cover ${imgClassName}`} />
+      <img src={photo(id, width)} alt={p.name || p.label || ''} loading="lazy" onError={() => setFailed(true)} className={`h-full w-full ${/^https?:/.test(id) ? 'bg-white object-contain p-[6%]' : 'object-cover'} ${imgClassName}`} />
     </div>
   )
 }

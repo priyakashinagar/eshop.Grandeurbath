@@ -154,8 +154,31 @@ const fallbackProducts = raw.map((p) => {
 export const products = []
 export const catalogSource = { from: 'fallback' }
 
+// Real products from the company catalogue carry fewer details than the demo list; fill what the pages expect
+const hasDims = (d) => Array.isArray(d) && d.length === 3 && d.every((x) => x > 0)
+export function normalizeProduct(p) {
+  const finish = p.color || p.finish
+  const extra = [p.series && `${p.series} series`, finish && `${finish} finish`].filter(Boolean).join(', ')
+  return {
+    ...p,
+    images: p.images || [],
+    img: p.img || p.images?.[0],
+    finish,
+    rating: Number(p.rating) || 0,
+    reviews: Number(p.reviews) || 0,
+    sold: Number(p.sold) || 0,
+    added: p.added || '',
+    dims: hasDims(p.dims) ? p.dims : null,
+    weight: p.weight || null,
+    desc: p.desc || `${p.name} by ${p.brand}${extra ? ` (${extra})` : ''}. 100% genuine product with manufacturer warranty and a proper GST invoice from Grandeur Bath.`,
+    highlights: p.highlights?.length
+      ? p.highlights
+      : [`Genuine ${p.brand} product`, p.type && `Type: ${p.type}`, finish && `Finish: ${finish}`, p.series && `Series: ${p.series}`, 'GST invoice with every order'].filter(Boolean),
+  }
+}
+
 export function setCatalog(list, from = 'api') {
-  products.splice(0, products.length, ...(list?.length ? list : fallbackProducts))
+  products.splice(0, products.length, ...(list?.length ? list.map(normalizeProduct) : fallbackProducts))
   catalogSource.from = list?.length ? from : 'fallback'
 }
 

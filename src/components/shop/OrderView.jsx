@@ -36,7 +36,29 @@ export function OrderTimeline({ order }) {
           {s?.trackingUrl && <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-primary-dark">Track on courier website</a>}
         </div>
       )}
+      <DispatchInfo order={order} />
     </>
+  )
+}
+
+// Set by the admin at dispatch: the party picks up the goods itself, or pays the freight on delivery
+function DispatchInfo({ order }) {
+  const d = order.dispatch
+  if (!d || ['delivered', 'cancelled'].includes(order.status)) return null
+  if (d.mode === 'party_transport') {
+    return (
+      <p className="mt-3 rounded-lg bg-[#FFF8E6] px-4 py-3 text-sm ring-1 ring-[#F1D9A0]">
+        <b className="text-heading">Your order is packed and ready for dispatch.</b> Please arrange transport for pickup and share the vehicle and driver details with us in advance.
+      </p>
+    )
+  }
+  return (
+    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 rounded-lg bg-[#FFF8E6] px-4 py-3 text-sm ring-1 ring-[#F1D9A0]">
+      <span>Vehicle: <b className="text-heading">{d.vehicleNo}</b></span>
+      <span>Driver: <b className="text-heading">{d.driverName}</b> (<a href={`tel:+91${d.driverPhone}`} className="font-bold text-primary-dark">{d.driverPhone}</a>)</span>
+      <span>Freight payable on delivery: <b className="text-heading">{inr(d.freightAmount)}</b></span>
+      <span className="w-full">Please arrange unloading at site.</span>
+    </div>
   )
 }
 

@@ -34,7 +34,7 @@ const rules = {
 const matching = (f, skip) => products.filter((p) => Object.entries(rules).every(([k, rule]) => k === skip || rule(p, f[k], f)))
 
 const counts = (list, key) =>
-  Object.entries(list.reduce((m, p) => ({ ...m, [p[key]]: (m[p[key]] || 0) + 1 }), {})).sort((a, b) => a[0].localeCompare(b[0]))
+  [...list.reduce((m, p) => (p[key] ? m.set(p[key], (m.get(p[key]) || 0) + 1) : m), new Map())].sort((a, b) => a[0].localeCompare(b[0]))
 
 // Reads filters already in the URL so the panel opens with the current selection on the listing page
 const fromSearch = (search) => {
