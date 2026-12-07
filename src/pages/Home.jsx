@@ -25,9 +25,11 @@ const mostPopular = [...products].sort((a, b) => b.rating * b.reviews - a.rating
 const bigDeals = [...products].filter((p) => p.stock > 0 && p.off > 0).sort((a, b) => b.off - a.off)
 
 function HeroBanners() {
+  if (!heroSlides.length && !sideBanners.length) return null
   return (
     <section className="container-x pt-4 md:pt-6">
-      <div className="grid gap-3 md:gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className={`grid gap-3 md:gap-4 ${heroSlides.length && sideBanners.length ? 'lg:grid-cols-[2fr_1fr]' : ''}`}>
+        {heroSlides.length > 0 && (
         <Swiper
           className="store-slider w-full min-w-0 overflow-hidden rounded-2xl"
           modules={[Autoplay, Pagination]}
@@ -53,8 +55,10 @@ function HeroBanners() {
             </SwiperSlide>
           ))}
         </Swiper>
+        )}
 
-        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-1">
+        {sideBanners.length > 0 && (
+        <div className={`grid grid-cols-2 gap-3 md:gap-4 ${heroSlides.length ? 'lg:grid-cols-1' : ''}`}>
           {sideBanners.map((b) => (
             <Link key={b.title} to={b.to} className={`group relative flex h-[150px] overflow-hidden rounded-2xl bg-gradient-to-br sm:h-[180px] lg:h-auto ${b.bg}`}>
               <div className="relative z-10 flex max-w-[62%] flex-col justify-center p-4 sm:p-6">
@@ -74,12 +78,14 @@ function HeroBanners() {
             </Link>
           ))}
         </div>
+        )}
       </div>
     </section>
   )
 }
 
 function CategoryStrip() {
+  if (!subcategories.length) return null
   return (
     <section className="container-x pt-8">
       <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:px-0 xl:grid-cols-9">
@@ -95,11 +101,12 @@ function CategoryStrip() {
 }
 
 function ShopByCategory() {
+  if (!groups.length) return null
   return (
     <section className="container-x pt-12">
-      <SectionHead title="Shop by Category" text="Everything for bathrooms, water storage and plumbing in one place" to="/products" />
+      <SectionHead title="Shop by Category" text="Faucets, showers, sanitaryware and fittings from top brands" to="/products" />
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {groups.map((g) => (
+        {groups.slice(0, 8).map((g) => (
           <div key={g.key} className="group overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,.3)]">
             <Link to={`/products?group=${g.key}`} className="relative block">
               <ProductImage p={g} width={600} className="aspect-[4/3]" imgClassName="transition-transform duration-700 group-hover:scale-105" />
@@ -280,6 +287,7 @@ function GroupRails() {
 }
 
 function Brands() {
+  if (!brands.length) return null
   const row = [...brands, ...brands, ...brands, ...brands]
   return (
     <section className="pt-12">

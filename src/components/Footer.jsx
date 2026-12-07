@@ -108,7 +108,7 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <Logo light />
             <p className="mt-4 max-w-sm text-sm leading-relaxed">
-              Bath tubs, water tanks, bathroom fittings and plumbing products for homes, hotels and projects, from {company.legal}.
+              Faucets, showers, sanitaryware and bathroom fittings from top brands for homes, hotels and projects, from {company.legal}.
             </p>
             <ul className="m-0 mt-5 list-none space-y-2.5 p-0 text-sm">
               <li className="flex gap-2.5"><MapPin size={17} className="mt-0.5 shrink-0 text-gold" /> {company.address}</li>
@@ -129,7 +129,7 @@ export default function Footer() {
             <div>
               <h4 className="mb-4 text-[15px] font-bold !text-gold">Categories</h4>
               <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
-                {groups.map((g) => (
+                {groups.slice(0, 8).map((g) => (
                   <li key={g.key}><Link to={`/products?group=${g.key}`} className="transition-colors hover:text-gold">{g.label}</Link></li>
                 ))}
                 <li><Link to="/offers" className="transition-colors hover:text-gold">Offers</Link></li>

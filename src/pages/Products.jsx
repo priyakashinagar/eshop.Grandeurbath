@@ -287,7 +287,7 @@ export default function Products({ preset }) {
       ? 'Products with 20% or more off, plus limited-time deals'
       : preset === 'new'
         ? 'The latest products added to our store'
-        : g?.text || 'Bath tubs, water tanks, bathroom products and plumbing'
+        : g?.text || 'Faucets, showers, sanitaryware, fittings and accessories from top brands'
   const crumbs = [
     ...(g && !preset ? [{ label: g.label, to: sub ? `/products?group=${g.key}` : undefined }] : [{ label: preset ? title : 'Products' }]),
     ...(sub && !preset ? [{ label: sub.label }] : []),

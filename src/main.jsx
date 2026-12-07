@@ -10,29 +10,32 @@ import { setCatalog, setStoreContent } from './data/shop'
 import { setSiteContent } from './data/content'
 import { getProducts, getStorefront } from './api'
 
-// Before the app renders: load the products the admin allows on the website, and everything else the
-// admin manages (categories, brands, banners, coupons, store settings, company details, FAQs, policies,
-// testimonials, page sections). Whatever fails or takes longer than 10 seconds keeps the built-in sample data.
-const timeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('API timed out')), 10000))])
+// Before the app renders: load the products (synced from the company ERP) and everything else the admin manages
+// (categories, brands, banners, coupons, store settings, company details, FAQs, policies, page sections).
+// There is no sample data: if the products cannot be loaded, a "temporarily unavailable" screen is shown.
+const timeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('API timed out')), 20000))])
 const [products, storefront] = await Promise.allSettled([timeout(getProducts()), timeout(getStorefront())])
 
-if (products.status === 'fulfilled') setCatalog(products.value)
-else {
-  console.warn('Products API not reachable, showing sample products.', products.reason)
-  setCatalog(null)
-}
-const sf = storefront.status === 'fulfilled' && storefront.value.ok ? storefront.value : null
-if (sf) {
-  setStoreContent({ categories: sf.categories, brands: sf.brands, banners: sf.banners, settings: sf.settings, coupons: sf.coupons, combos: sf.content?.combos })
-  setSiteContent(sf.content)
-}
+const root = createRoot(document.getElementById('root'))
 
-const { default: App } = await import('./App.jsx')
+if (products.status === 'rejected') {
+  console.error('Products API not reachable.', products.reason)
+  const { default: Unavailable } = await import('./Unavailable.jsx')
+  root.render(<Unavailable />)
+} else {
+  setCatalog(products.value)
+  const sf = storefront.status === 'fulfilled' && storefront.value.ok ? storefront.value : null
+  if (sf) {
+    setStoreContent({ categories: sf.categories, brands: sf.brands, banners: sf.banners, settings: sf.settings, coupons: sf.coupons, combos: sf.content?.combos })
+    setSiteContent(sf.content)
+  }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
-)
+  const { default: App } = await import('./App.jsx')
+  root.render(
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </StrictMode>,
+  )
+}
