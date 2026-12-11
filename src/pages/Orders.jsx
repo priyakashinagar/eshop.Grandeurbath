@@ -4,6 +4,7 @@ import { Button, Empty, Collapse, Popconfirm } from 'antd'
 import StoreHeading from '../components/shop/StoreHeading'
 import ProductImage from '../components/shop/ProductImage'
 import { OrderItems, OrderTimeline, StatusTag, AfterSaleInfo } from '../components/shop/OrderView'
+import { itemPhoto } from '../data/shop'
 import ReturnButton from '../components/shop/ReturnButton'
 import { fmtDate } from '../utils/search'
 import { orderStage, invoiceUrl } from '../api'
@@ -47,7 +48,7 @@ export default function Orders() {
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <div className="flex -space-x-3">
                       {o.items.slice(0, 3).map((it) => (
-                        <ProductImage key={it.id} p={it} width={100} className="h-11 w-11 rounded-lg ring-2 ring-white" />
+                        <ProductImage key={it.id} p={itemPhoto(it)} width={100} className="h-11 w-11 rounded-lg ring-2 ring-white" />
                       ))}
                     </div>
                     <div>

@@ -34,10 +34,13 @@ function Gallery({ p }) {
             <ProductImage p={p} index={i} width={160} className="h-16 w-16 md:h-20 md:w-[76px]" />
           </button>
         ))}
-        <button type="button" onClick={() => setVideo(true)} className="relative shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 border-line" aria-label="Play product video">
-          <ProductImage p={p} width={160} className="h-16 w-16 opacity-60 md:h-20 md:w-[76px]" />
-          <span className="absolute inset-0 grid place-items-center bg-black/30 text-white"><PlayCircle size={26} /></span>
-        </button>
+        {/* Only products with a video get the video thumbnail */}
+        {p.video && (
+          <button type="button" onClick={() => setVideo(true)} className="relative shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 border-line" aria-label="Play product video">
+            <ProductImage p={p} width={160} className="h-16 w-16 opacity-60 md:h-20 md:w-[76px]" />
+            <span className="absolute inset-0 grid place-items-center bg-black/30 text-white"><PlayCircle size={26} /></span>
+          </button>
+        )}
       </div>
 
       <div className="relative flex-1 overflow-hidden rounded-xl border border-line">
@@ -484,7 +487,7 @@ function Detail({ p }) {
             <ul className="m-0 mt-5 grid list-none grid-cols-3 gap-2 p-0 text-center text-xs font-semibold text-heading">
               <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><ShieldCheck size={22} className="mx-auto mb-1 text-primary-dark" />{p.warranty ? `${p.warranty} warranty` : 'Brand warranty'}</li>
               <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><RotateCcw size={22} className="mx-auto mb-1 text-primary-dark" />{delivery.returnDays} day replacement</li>
-              <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><Truck size={22} className="mx-auto mb-1 text-primary-dark" />Free above ₹{delivery.freeAbove.toLocaleString('en-IN')}</li>
+              <li className="rounded-xl bg-soft p-3 ring-1 ring-line"><FileText size={22} className="mx-auto mb-1 text-primary-dark" />GST invoice</li>
             </ul>
 
             <div className="mt-6">

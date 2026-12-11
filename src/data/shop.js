@@ -15,6 +15,31 @@ export const findSub = (key) => subcategories.find((s) => s.key === key)
 
 export const brands = []
 
+// Never load images from this computer or the local network (e.g. an ERP photo saved as http://localhost:5173/...):
+// browsers ask the shopper for permission to "access other apps and services on this device" for those.
+const LOCAL_HOST = /^(https?:)?\/\/(localhost|127(\.\d{1,3}){3}|0\.0\.0\.0|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|\[::1\])(?=[:/]|$)/i
+export const safeImg = (src) => (src && !LOCAL_HOST.test(src) ? src : undefined)
+
+// Brand logos kept in public/brands, used when the admin has not uploaded a logo for that brand
+const BRAND_LOGOS = {
+  kohler: '/brands/kohler.jpeg',
+  delta: '/brands/delta.jpeg',
+  brizo: '/brands/brizo.jpeg',
+  duravit: '/brands/duravit.jpeg',
+  acquaviva: '/brands/acquaviva.jpeg',
+  'apl apollo': '/brands/apl-apollo.jpeg',
+  oyster: '/brands/oyster.jpeg',
+}
+// Partner brands with a logo but no products in the catalogue: shown in the brand strip without a link
+const PARTNER_BRANDS = [
+  { name: 'APL Apollo', logo: '/brands/apl-apollo.jpeg' },
+  { name: 'Oyster LifeStyle', logo: '/brands/oyster.jpeg' },
+]
+// ERP labels that are not brands (loose items); kept off the brand strip
+const NOT_BRANDS = new Set(['misc/local', 'misc', 'general', 'local'])
+const isBrand = (name) => !NOT_BRANDS.has(String(name).toLowerCase().replace(/\s+/g, ''))
+const logoFor = (name) => BRAND_LOGOS[String(name).toLowerCase()]
+
 // Filled once at start-up. The array is updated in place so every import sees the same list.
 export const products = []
 
@@ -25,8 +50,8 @@ export function normalizeProduct(p) {
   const extra = [p.series && `${p.series} series`, finish && `${finish} finish`].filter(Boolean).join(', ')
   return {
     ...p,
-    images: p.images || [],
-    img: p.img || p.images?.[0],
+    images: (p.images || []).filter(safeImg),
+    img: safeImg(p.img) || (p.images || []).find(safeImg),
     finish,
     rating: Number(p.rating) || 0,
     reviews: Number(p.reviews) || 0,
@@ -47,12 +72,14 @@ export function setCatalog(list) {
 
 export const findProduct = (id) => products.find((p) => p.id === id || p.code === id)
 
+// Older orders of ERP products were saved without a photo: fall back to the product's current photo
+export const itemPhoto = (it) => (it.images?.length || it.art ? it : { ...it, images: findProduct(it.id)?.images || [] })
+
 // Home page banners, from the admin panel (Banners)
 export const heroSlides = []
 export const sideBanners = []
 
 export const trustBadges = [
-  { icon: 'delivery', title: 'Free Shipping', text: 'On orders above ₹999' },
   { icon: 'approval', title: 'Secure Payment', text: 'UPI, cards and net banking' },
   { icon: 'guarantee', title: '100% Genuine', text: 'Manufacturer warranty' },
   { icon: 'package', title: 'Easy Returns', text: '7 day replacement' },
@@ -84,16 +111,21 @@ export function setStoreContent({ categories, brands: brandList, banners, settin
         label: g.label,
         text: g.text || '',
         icon: groupIcons[g.key] || 'layers',
-        img: g.image,
+        img: safeImg(g.image),
         art: g.art,
-        subs: (g.subs || []).map((x) => ({ key: x.key, label: x.label, img: x.image, art: x.art })),
+        subs: (g.subs || []).map((x) => ({ key: x.key, label: x.label, img: safeImg(x.image), art: x.art })),
       })),
     )
     rebuildSubs()
   }
-  fill(brands, brandList?.map((b) => ({ name: b.name, note: b.note || '', color: b.color || '#1C1C1C', logo: b.logo })))
-  fill(heroSlides, banners?.hero?.map((b) => ({ img: b.image, tag: b.tag || '', title: b.title, text: b.text || '', cta: { label: b.ctaLabel || 'Shop now', to: b.ctaLink || '/products' } })))
-  fill(sideBanners, banners?.side?.map((b) => ({ title: b.title, text: b.text || '', to: b.ctaLink || '/products', img: b.image, art: b.art, bg: b.bg || 'from-[#FBF5E8] to-[#F1DFB8]' })))
+  if (Array.isArray(brandList)) {
+    const list = brandList.filter((b) => isBrand(b.name)).map((b) => ({ name: b.name, note: b.note || '', color: b.color || '#1C1C1C', logo: safeImg(b.logo) || logoFor(b.name) }))
+    const partners = PARTNER_BRANDS.filter((x) => !list.some((b) => b.name.toLowerCase() === x.name.toLowerCase())).map((x) => ({ ...x, note: '', color: '#1C1C1C', partner: true }))
+    // Brands with a logo first, keeping the admin order inside each part
+    fill(brands, [...list.filter((b) => b.logo), ...list.filter((b) => !b.logo), ...partners])
+  }
+  fill(heroSlides, banners?.hero?.map((b) => ({ img: safeImg(b.image), tag: b.tag || '', title: b.title, text: b.text || '', cta: { label: b.ctaLabel || 'Shop now', to: b.ctaLink || '/products' } })))
+  fill(sideBanners, banners?.side?.map((b) => ({ title: b.title, text: b.text || '', to: b.ctaLink || '/products', img: safeImg(b.image), art: b.art, bg: b.bg || 'from-[#FBF5E8] to-[#F1DFB8]' })))
   fill(coupons, couponList)
   fill(combos, comboList)
   if (settings) {
@@ -106,7 +138,7 @@ export function setStoreContent({ categories, brands: brandList, banners, settin
       announcement: settings.announcement || '',
       paymentMode: settings.paymentMode || delivery.paymentMode,
     })
-    trustBadges[0].text = `On orders above ₹${delivery.freeAbove.toLocaleString('en-IN')}`
-    trustBadges[3].text = `${delivery.returnDays} day replacement`
+    const returns = trustBadges.find((b) => b.icon === 'package')
+    if (returns) returns.text = `${delivery.returnDays} day replacement`
   }
 }

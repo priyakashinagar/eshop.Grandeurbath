@@ -4,6 +4,7 @@ import { orderStages, orderStage } from '../../api'
 import ProductImage from './ProductImage'
 import { inr } from '../../utils/pricing'
 import { fmtDate } from '../../utils/search'
+import { itemPhoto } from '../../data/shop'
 
 export function StatusTag({ order }) {
   const stage = orderStage(order)
@@ -67,7 +68,7 @@ export function OrderItems({ order }) {
     <ul className="m-0 list-none divide-y divide-line p-0">
       {order.items.map((it) => (
         <li key={it.id} className="flex items-center gap-3 py-3">
-          <ProductImage p={it} width={120} className="h-14 w-14 shrink-0 rounded-lg ring-1 ring-line" />
+          <ProductImage p={itemPhoto(it)} width={120} className="h-14 w-14 shrink-0 rounded-lg ring-1 ring-line" />
           <div className="min-w-0 flex-1">
             <p className="line-clamp-1 text-sm font-semibold text-heading">{it.name}</p>
             <p className="text-xs">{it.brand} · Qty {it.qty}</p>

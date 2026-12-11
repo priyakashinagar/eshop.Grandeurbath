@@ -6,7 +6,7 @@ import StoreHeading from '../components/shop/StoreHeading'
 import ProductCard from '../components/ProductCard'
 import ProductImage from '../components/shop/ProductImage'
 import { matchProducts } from '../utils/search'
-import { products, groups, findGroup, findSub } from '../data/shop'
+import { products, findGroup, findSub } from '../data/shop'
 import { inr } from '../utils/pricing'
 
 const sorts = [
@@ -292,13 +292,14 @@ export default function Products({ preset }) {
     ...(g && !preset ? [{ label: g.label, to: sub ? `/products?group=${g.key}` : undefined }] : [{ label: preset ? title : 'Products' }]),
     ...(sub && !preset ? [{ label: sub.label }] : []),
   ]
-  const subLinks = g ? g.subs : groups.map((x) => ({ key: x.key, label: x.label, img: x.img, art: x.art, isGroup: true }))
+  // Inside a category: its sub-categories. On "All products" the header already lists the categories, so no chips.
+  const subLinks = g ? g.subs : []
 
   return (
     <>
       <StoreHeading title={title} text={text} crumbs={crumbs} />
 
-      {!preset && !q && (
+      {!preset && !q && subLinks.length > 0 && (
         <div className="border-b border-line bg-white">
           <div className="container-x no-scrollbar flex gap-2.5 overflow-x-auto py-2.5">
             {g && (

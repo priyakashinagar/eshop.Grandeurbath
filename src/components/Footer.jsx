@@ -75,7 +75,7 @@ export default function Footer() {
     <footer className="mt-10 bg-white">
       {/* Trust badges */}
       <div className="border-y border-line bg-soft">
-        <div className="container-x grid grid-cols-2 gap-4 py-6 md:grid-cols-5">
+        <div className="container-x grid grid-cols-2 gap-4 py-6 md:grid-cols-4">
           {trustBadges.map((b) => (
             <div key={b.title} className="flex items-center gap-3">
               <Icon3d name={b.icon} size={36} />

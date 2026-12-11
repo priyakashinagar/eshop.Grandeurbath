@@ -281,7 +281,7 @@ function GroupRails() {
   return groups.slice(0, 2).map((g) => (
     <section key={g.key} className="container-x pt-12">
       <SectionHead title={g.label} text={g.text} to={`/products?group=${g.key}`} />
-      <ProductRail list={products.filter((p) => p.group === g.key)} />
+      <ProductRail list={products.filter((p) => p.group === g.key).sort(showcase).slice(0, 12)} />
     </section>
   ))
 }
@@ -296,16 +296,22 @@ function Brands() {
       </div>
       <div className="overflow-hidden border-y border-line bg-soft py-5">
         <div className="marquee flex w-max gap-4">
-          {row.map((b, i) => (
-            <Link
-              key={`${b.name}-${i}`}
-              to={`/products?brand=${encodeURIComponent(b.name)}`}
-              className="flex h-20 w-48 shrink-0 flex-col items-center justify-center rounded-xl bg-white ring-1 ring-line transition-shadow hover:shadow-md"
-            >
-              <span className="text-xl font-extrabold tracking-tight" style={{ color: b.color }}>{b.name}</span>
-              <span className="text-[11px] font-semibold text-body">{b.note}</span>
-            </Link>
-          ))}
+          {row.map((b, i) => {
+            const inner = b.logo ? (
+              <img src={b.logo} alt={b.name} decoding="async" className="h-14 w-36 object-contain mix-blend-multiply" />
+            ) : (
+              // No logo yet: a plain wordmark in the same size as the logos, so the strip looks even
+              <span className="max-w-[9.5rem] truncate text-center text-[17px] font-black uppercase tracking-[0.16em]" style={{ color: b.color && b.color.toLowerCase() !== '#1c1c1c' ? b.color : '#2b2825' }}>
+                {b.name}
+              </span>
+            )
+            const cls = 'flex h-20 w-48 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-line transition-shadow hover:shadow-md'
+            return b.partner ? (
+              <div key={`${b.name}-${i}`} title={b.name} className={cls}>{inner}</div>
+            ) : (
+              <Link key={`${b.name}-${i}`} to={`/products?brand=${encodeURIComponent(b.name)}`} title={b.name} className={cls}>{inner}</Link>
+            )
+          })}
         </div>
       </div>
     </section>

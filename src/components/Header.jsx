@@ -15,7 +15,7 @@ import { inr, summarize } from '../utils/pricing'
 // The first line can be changed from the admin panel (store settings > announcement)
 const announcements = [
   delivery.announcement || 'Festive Sale is live: up to 40% off on bathroom products',
-  `Free shipping on orders above ₹${delivery.freeAbove.toLocaleString('en-IN')} · Cash on delivery available`,
+  'Cash on delivery available · GST invoice with every order',
   'Use code WELCOME10 for 10% off on your first order',
 ]
 
@@ -262,7 +262,7 @@ export default function Header() {
               </div>
             </div>
 
-            {groups.map((g) => (
+            {groups.slice(0, 6).map((g) => (
               <div key={g.key} className="mega-trigger">
                 <NavLink to={`/products?group=${g.key}`} onClick={pick} className={() => navCls({ isActive: pathname === '/products' && search.includes(`group=${g.key}`) })}>
                   {g.label} <ChevronDown size={14} className="text-body" />
