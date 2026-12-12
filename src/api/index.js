@@ -81,15 +81,20 @@ export const applyCoupon = (code, subtotal) => call('/coupons/apply', { method: 
 
 async function withToken(promise) {
   const res = await promise
-  if (res.ok) setToken(res.token)
+  if (res.ok && res.token) setToken(res.token)
   return res
 }
 
+// Sign-up is two steps too: the form, then the code emailed to the address (the account is created after the code)
 export const signup = ({ name, mobile, email, password }) => withToken(call('/auth/signup', { method: 'POST', body: { name, mobile, email, password } }))
+export const verifySignupCode = (challenge, code) => withToken(call('/auth/signup/verify', { method: 'POST', body: { challenge, code } }))
+export const resendSignupCode = (challenge) => call('/auth/signup/resend', { method: 'POST', body: { challenge } })
 // Login with a 6 digit code emailed to the account
-export const requestOtp = (id) => call('/auth/otp/request', { method: 'POST', body: { id } })
-export const verifyOtp = (id, code) => withToken(call('/auth/otp/verify', { method: 'POST', body: { id, code } }))
+// Login is two steps: the password, then the 6 digit code emailed to the account.
+// Step 1 answers { otpRequired, challenge, email } (or a token straight away for admin accounts).
 export const login = ({ id, password }) => withToken(call('/auth/login', { method: 'POST', body: { id, password } }))
+export const verifyLoginCode = (challenge, code) => withToken(call('/auth/login/verify', { method: 'POST', body: { challenge, code } }))
+export const resendLoginCode = (challenge) => call('/auth/login/resend', { method: 'POST', body: { challenge } })
 export const getMe = () => call('/me')
 export const updateMe = (data) => call('/me', { method: 'PUT', body: data })
 export const changePassword = (currentPassword, newPassword) => call('/me/password', { method: 'POST', body: { currentPassword, newPassword } })

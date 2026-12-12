@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Tabs, Form, Input, Button, Alert, App } from 'antd'
 import { Package, Heart, Truck, BadgePercent } from 'lucide-react'
-import { login, signup, requestOtp, verifyOtp } from '../api'
+import { login, signup, verifyLoginCode, resendLoginCode, verifySignupCode, resendSignupCode } from '../api'
+
+// The code step works the same for login and sign-up; only the calls and texts differ
+const CODE_STEP = {
+  login: { verify: verifyLoginCode, resend: resendLoginCode, button: 'Verify and login', welcome: 'Welcome back!', back: 'Use another account' },
+  signup: { verify: verifySignupCode, resend: resendSignupCode, button: 'Verify and create account', welcome: 'Account created. Welcome!', back: 'Change details' },
+}
 import { useShop } from '../store/shopContext'
 
 const perks = [
@@ -20,17 +26,23 @@ export default function Login() {
   const [tab, setTab] = useState(params.get('tab') === 'signup' ? 'signup' : 'login')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [withOtp, setWithOtp] = useState(false)
-  const [otpFor, setOtpFor] = useState('') // mobile/email the code was sent for
-  const [otpForm] = Form.useForm()
+  const [step, setStep] = useState(null) // after the password or the sign-up form: { challenge, email, kind }
+  const [signupValues, setSignupValues] = useState() // kept so "Change details" shows the form filled in
+  const [codeForm] = Form.useForm()
   const from = params.get('from') || '/'
 
   if (user) return <Navigate to={from} replace />
 
-  const done = (res, text) => {
+  const done = (res, text, kind = 'login') => {
     setLoading(false)
     if (!res.ok) {
       setError(res.message)
+      return
+    }
+    // Right password: now the code from the email is needed
+    if (res.otpRequired) {
+      setStep({ challenge: res.challenge, email: res.email, kind })
+      message.success(res.message)
       return
     }
     signIn(res.user)
@@ -38,59 +50,39 @@ export default function Login() {
     navigate(from, { replace: true })
   }
 
-  const sendCode = async (id) => {
-    setLoading(true)
+  const resend = async () => {
     setError('')
-    const res = await requestOtp(id)
-    setLoading(false)
-    if (!res.ok) {
-      setError(res.message)
-      return
-    }
-    setOtpFor(id)
-    message.success(res.message)
+    const res = await CODE_STEP[step.kind].resend(step.challenge)
+    if (!res.ok) setError(res.message)
+    else message.success(res.message)
   }
 
-  const switchLogin = (
-    <p className="mt-3 text-center text-sm">
-      <button type="button" onClick={() => { setWithOtp((x) => !x); setOtpFor(''); setError('') }} className="cursor-pointer font-bold text-primary-dark">
-        {withOtp ? 'Login with password instead' : 'Login with OTP instead'}
-      </button>
-    </p>
-  )
-
-  const otpLoginForm = (
+  const codeStep = step && (
     <Form
-      form={otpForm}
+      form={codeForm}
       layout="vertical"
       requiredMark={false}
       onFinish={async (v) => {
-        if (!otpFor) return sendCode(v.id.trim())
         setLoading(true)
         setError('')
-        done(await verifyOtp(otpFor, v.code), 'Welcome back!')
+        done(await CODE_STEP[step.kind].verify(step.challenge, v.code), CODE_STEP[step.kind].welcome)
       }}
     >
-      <Form.Item name="id" label="Mobile number or email" rules={[{ required: true, message: 'Please enter your mobile number or email' }]}>
-        <Input size="large" placeholder="10 digit mobile or email" autoComplete="username" disabled={Boolean(otpFor)} />
+      <p className="mb-4 text-sm">
+        Enter the 6 digit code we sent to <b className="text-heading">{step.email}</b>. It is valid for 10 minutes. Check spam if you do not see it.
+      </p>
+      <Form.Item name="code" label="Verification code" rules={[{ required: true, pattern: /^[0-9]{6}$/, message: 'Enter the 6 digit code' }]}>
+        <Input.OTP size="large" length={6} autoFocus />
       </Form.Item>
-      {otpFor && (
-        <>
-          <Form.Item name="code" label="6 digit code from your email" rules={[{ required: true, pattern: /^[0-9]{6}$/, message: 'Enter the 6 digit code' }]}>
-            <Input.OTP size="large" length={6} />
-          </Form.Item>
-          <p className="-mt-3 mb-4 flex justify-between text-sm">
-            <button type="button" onClick={() => { setOtpFor(''); otpForm.resetFields(['code']) }} className="cursor-pointer font-bold text-primary-dark">Change number</button>
-            <button type="button" onClick={() => sendCode(otpFor)} className="cursor-pointer font-bold text-primary-dark">Resend code</button>
-          </p>
-        </>
-      )}
-      <Button type="primary" size="large" htmlType="submit" block loading={loading}>{otpFor ? 'Verify and login' : 'Send code'}</Button>
-      {switchLogin}
+      <Button type="primary" size="large" htmlType="submit" block loading={loading}>{CODE_STEP[step.kind].button}</Button>
+      <p className="mt-4 flex justify-between text-sm">
+        <button type="button" onClick={() => { setStep(null); setError(''); codeForm.resetFields() }} className="cursor-pointer font-bold text-primary-dark">{CODE_STEP[step.kind].back}</button>
+        <button type="button" onClick={resend} className="cursor-pointer font-bold text-primary-dark">Resend code</button>
+      </p>
     </Form>
   )
 
-  const loginForm = withOtp ? otpLoginForm : (
+  const loginForm = (step?.kind === 'login' && codeStep) || (
     <Form layout="vertical" requiredMark={false} onFinish={async (v) => { setLoading(true); setError(''); done(await login(v), 'Welcome back!') }}>
       <Form.Item name="id" label="Mobile number or email" rules={[{ required: true, message: 'Please enter your mobile number or email' }]}>
         <Input size="large" placeholder="10 digit mobile or email" autoComplete="username" />
@@ -99,16 +91,16 @@ export default function Login() {
         <Input.Password size="large" placeholder="Your password" autoComplete="current-password" />
       </Form.Item>
       <p className="-mt-3 mb-4 text-right text-sm"><Link to="/forgot-password" className="font-bold text-primary-dark">Forgot password?</Link></p>
-      <Button type="primary" size="large" htmlType="submit" block loading={loading}>Login</Button>
-      {switchLogin}
-      <p className="mt-2 text-center text-sm">
+      <Button type="primary" size="large" htmlType="submit" block loading={loading}>Continue</Button>
+      <p className="mt-2 text-center text-xs">For your safety we also send a one-time code to your email.</p>
+      <p className="mt-3 text-center text-sm">
         New here? <button type="button" onClick={() => { setTab('signup'); setError('') }} className="cursor-pointer font-bold text-primary-dark">Create an account</button>
       </p>
     </Form>
   )
 
-  const signupForm = (
-    <Form layout="vertical" requiredMark={false} onFinish={async (v) => { setLoading(true); setError(''); done(await signup(v), 'Account created. Welcome!') }}>
+  const signupForm = (step?.kind === 'signup' && codeStep) || (
+    <Form layout="vertical" requiredMark={false} initialValues={signupValues} onFinish={async (v) => { setSignupValues(v); setLoading(true); setError(''); done(await signup(v), 'Account created. Welcome!', 'signup') }}>
       <Form.Item name="name" label="Full name" rules={[{ required: true, message: 'Please enter your name' }]}>
         <Input size="large" placeholder="Your full name" autoComplete="name" />
       </Form.Item>
