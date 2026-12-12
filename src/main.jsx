@@ -14,7 +14,12 @@ import { getProducts, getStorefront } from './api'
 // (categories, brands, banners, coupons, store settings, company details, FAQs, policies, page sections).
 // There is no sample data: if the products cannot be loaded, a "temporarily unavailable" screen is shown.
 const timeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('API timed out')), 20000))])
-const [products, storefront] = await Promise.allSettled([timeout(getProducts()), timeout(getStorefront())])
+let [products, storefront] = await Promise.allSettled([timeout(getProducts()), timeout(getStorefront())])
+// A sleeping server sometimes misses the first call: try once more before showing the "unavailable" screen
+if (products.status === 'rejected') {
+  await new Promise((r) => setTimeout(r, 1500))
+  ;[products, storefront] = await Promise.allSettled([timeout(getProducts()), storefront.status === 'fulfilled' ? storefront.value : timeout(getStorefront())])
+}
 
 const root = createRoot(document.getElementById('root'))
 

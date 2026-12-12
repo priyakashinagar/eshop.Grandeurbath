@@ -18,7 +18,8 @@ export const brands = []
 // Never load images from this computer or the local network (e.g. an ERP photo saved as http://localhost:5173/...):
 // browsers ask the shopper for permission to "access other apps and services on this device" for those.
 const LOCAL_HOST = /^(https?:)?\/\/(localhost|127(\.\d{1,3}){3}|0\.0\.0\.0|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|\[::1\])(?=[:/]|$)/i
-export const safeImg = (src) => (src && !LOCAL_HOST.test(src) ? src : undefined)
+// http:// photos are blocked on the https website (mixed content), so they are asked for over https
+export const safeImg = (src) => (src && !LOCAL_HOST.test(src) ? src.replace(/^http:\/\//i, 'https://') : undefined)
 
 // Brand logos kept in public/brands, used when the admin has not uploaded a logo for that brand
 const BRAND_LOGOS = {
@@ -50,8 +51,8 @@ export function normalizeProduct(p) {
   const extra = [p.series && `${p.series} series`, finish && `${finish} finish`].filter(Boolean).join(', ')
   return {
     ...p,
-    images: (p.images || []).filter(safeImg),
-    img: safeImg(p.img) || (p.images || []).find(safeImg),
+    images: (p.images || []).map(safeImg).filter(Boolean),
+    img: safeImg(p.img) || (p.images || []).map(safeImg).find(Boolean),
     finish,
     rating: Number(p.rating) || 0,
     reviews: Number(p.reviews) || 0,
