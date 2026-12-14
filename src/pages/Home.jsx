@@ -298,7 +298,7 @@ function Brands() {
         <div className="marquee flex w-max gap-4">
           {row.map((b, i) => {
             const inner = b.logo ? (
-              <img src={b.logo} alt={b.name} decoding="async" className="h-14 w-36 object-contain mix-blend-multiply" />
+              <img src={b.logo} alt={b.name} decoding="async" className="h-14 w-36 object-contain mix-blend-multiply" style={b.logoZoom && b.logoZoom !== 1 ? { transform: `scale(${b.logoZoom})` } : undefined} />
             ) : (
               // No logo yet: a plain wordmark in the same size as the logos, so the strip looks even
               <span className="max-w-[9.5rem] truncate text-center text-[17px] font-black uppercase tracking-[0.16em]" style={{ color: b.color && b.color.toLowerCase() !== '#1c1c1c' ? b.color : '#2b2825' }}>

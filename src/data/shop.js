@@ -30,16 +30,24 @@ const BRAND_LOGOS = {
   acquaviva: '/brands/acquaviva.jpeg',
   'apl apollo': '/brands/apl-apollo.jpeg',
   oyster: '/brands/oyster.jpeg',
+  kerovit: '/brands/kerovit.jpeg',
+  geberit: '/brands/geberit.jpeg',
+  gebreit: '/brands/geberit.jpeg', // the ERP spells it "Gebreit"
+  purever: '/brands/purever.jpeg',
+  roca: '/brands/roca.jpeg',
+  vitra: '/brands/vitra.jpeg',
 }
 // Partner brands with a logo but no products in the catalogue: shown in the brand strip without a link
 const PARTNER_BRANDS = [
-  { name: 'APL Apollo', logo: '/brands/apl-apollo.jpeg' },
+  { name: 'APL Apollo', logo: '/brands/apl-apollo.jpeg', logoZoom: 1.4 },
   { name: 'Oyster LifeStyle', logo: '/brands/oyster.jpeg' },
 ]
 // ERP labels that are not brands (loose items); kept off the brand strip
 const NOT_BRANDS = new Set(['misc/local', 'misc', 'general', 'local'])
 const isBrand = (name) => !NOT_BRANDS.has(String(name).toLowerCase().replace(/\s+/g, ''))
 const logoFor = (name) => BRAND_LOGOS[String(name).toLowerCase()]
+// Some logo files have wide empty margins (square images) or fill the whole frame; this evens them out in the strip
+const LOGO_ZOOM = { '/brands/kohler.jpeg': 2.1, '/brands/brizo.jpeg': 1.8, '/brands/kerovit.jpeg': 1.9, '/brands/purever.jpeg': 1.5, '/brands/apl-apollo.jpeg': 1.4, '/brands/vitra.jpeg': 0.75 }
 
 // Filled once at start-up. The array is updated in place so every import sees the same list.
 export const products = []
@@ -120,7 +128,7 @@ export function setStoreContent({ categories, brands: brandList, banners, settin
     rebuildSubs()
   }
   if (Array.isArray(brandList)) {
-    const list = brandList.filter((b) => isBrand(b.name)).map((b) => ({ name: b.name, note: b.note || '', color: b.color || '#1C1C1C', logo: safeImg(b.logo) || logoFor(b.name) }))
+    const list = brandList.filter((b) => isBrand(b.name)).map((b) => ({ name: b.name, note: b.note || '', color: b.color || '#1C1C1C', logo: safeImg(b.logo) || logoFor(b.name), logoZoom: b.logo ? 1 : LOGO_ZOOM[logoFor(b.name)] || 1 }))
     const partners = PARTNER_BRANDS.filter((x) => !list.some((b) => b.name.toLowerCase() === x.name.toLowerCase())).map((x) => ({ ...x, note: '', color: '#1C1C1C', partner: true }))
     // Brands with a logo first, keeping the admin order inside each part
     fill(brands, [...list.filter((b) => b.logo), ...list.filter((b) => !b.logo), ...partners])
