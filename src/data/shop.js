@@ -36,6 +36,13 @@ const BRAND_LOGOS = {
   purever: '/brands/purever.jpeg',
   roca: '/brands/roca.jpeg',
   vitra: '/brands/vitra.jpeg',
+  // Name tiles in the store's style (not the brands' official logos); an uploaded logo in Admin > Brands replaces them
+  vyomh: '/brands/vyomh.svg',
+  schell: '/brands/schell.svg',
+  plato: '/brands/plato.svg',
+  amari: '/brands/amari.svg',
+  viega: '/brands/viega.svg',
+  geze: '/brands/geze.svg',
 }
 // Partner brands with a logo but no products in the catalogue: shown in the brand strip without a link
 const PARTNER_BRANDS = [
