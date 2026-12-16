@@ -2,7 +2,8 @@
 // GET /api/products (synced from the company ERP), categories, brands, banners, coupons and combos from
 // GET /api/storefront. There is no built-in product data; only delivery defaults and UI text live here.
 
-export const delivery = { freeAbove: 999, charge: 99, codLimit: 50000, gstRate: 18, returnDays: 7, announcement: '', paymentMode: 'mock' }
+// Freight: for every freightKmUnit km of road distance (or part of it), the higher of freightPct % of the order or ₹freightPerUnit
+export const delivery = { codEnabled: false, codLimit: 50000, freightKmUnit: 100, freightPct: 2, freightPerUnit: 50, gstRate: 18, returnDays: 7, announcement: '', paymentMode: 'mock' }
 
 // Top-level groups shown in the navigation, each with its sub-categories (from the admin / ERP categories)
 export const groups = []
@@ -146,9 +147,11 @@ export function setStoreContent({ categories, brands: brandList, banners, settin
   fill(combos, comboList)
   if (settings) {
     Object.assign(delivery, {
-      freeAbove: settings.freeAbove ?? delivery.freeAbove,
-      charge: settings.deliveryCharge ?? delivery.charge,
+      codEnabled: Boolean(settings.codEnabled),
       codLimit: settings.codLimit ?? delivery.codLimit,
+      freightKmUnit: settings.freightKmUnit ?? delivery.freightKmUnit,
+      freightPct: settings.freightPct ?? delivery.freightPct,
+      freightPerUnit: settings.freightPerUnit ?? delivery.freightPerUnit,
       gstRate: settings.gstRate ?? delivery.gstRate,
       returnDays: settings.returnDays ?? delivery.returnDays,
       announcement: settings.announcement || '',

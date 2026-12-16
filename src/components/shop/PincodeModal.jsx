@@ -48,7 +48,8 @@ export function PincodeChecker({ compact = false, onDone }) {
         <p className="mt-2 flex items-start gap-1.5 text-[13px] text-heading">
           <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-new" />
           <span>
-            Delivery to <b>{pincode.pincode}</b> ({pincode.city}) by <b>{pincode.eta}</b>. Cash on delivery available.
+            Delivery to <b>{pincode.pincode}</b> ({pincode.city}) by <b>{pincode.eta}</b>.
+            {pincode.km != null && <> About {pincode.km.toLocaleString('en-IN')} km from our warehouse; delivery charges are shown in the cart.</>}
           </span>
         </p>
       )}

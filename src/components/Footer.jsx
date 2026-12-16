@@ -50,7 +50,7 @@ const socials = [
 
 const year = new Date().getFullYear()
 
-const payments = ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Net Banking', 'Cash on Delivery']
+const payments = ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Net Banking']
 
 export default function Footer() {
   const { message } = App.useApp()

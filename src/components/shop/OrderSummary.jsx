@@ -69,11 +69,11 @@ export default function OrderSummary({ s, children }) {
       {s.mrpDiscount > 0 && row('Discount on MRP', `− ${inr(s.mrpDiscount)}`, 'text-new')}
       {s.couponOff > 0 && row('Coupon discount', `− ${inr(s.couponOff)}`, 'text-new')}
       {s.coupon && !s.coupon.ok && <p className="pb-1 text-xs font-semibold text-accent">{s.coupon.message}</p>}
-      {row('Delivery charges', s.shipping ? inr(s.shipping) : <span className="text-new">FREE</span>, 'text-heading')}
-      {s.freeShippingGap > 0 && <p className="pb-1 text-xs text-accent">Add {inr(s.freeShippingGap)} more for free delivery</p>}
+      {row('Delivery charges', s.freightPending ? <span className="text-xs text-body">Enter pincode</span> : s.shipping ? inr(s.shipping) : <span className="text-new">FREE</span>, 'text-heading')}
+      {s.freightKm != null && <p className="pb-1 text-xs">For about {s.freightKm.toLocaleString('en-IN')} km from our Ghaziabad warehouse</p>}
       <div className="my-2 border-t border-dashed border-line" />
       <div className="flex items-center justify-between py-1 text-base font-extrabold text-heading">
-        <span>Total payable</span>
+        <span>{s.freightPending ? 'Total (without delivery)' : 'Total payable'}</span>
         <span>{inr(s.total)}</span>
       </div>
       <p className="text-xs">Includes GST of {inr(s.gst)} (taxable value {inr(s.taxable)})</p>

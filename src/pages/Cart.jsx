@@ -6,6 +6,7 @@ import ProductImage from '../components/shop/ProductImage'
 import ProductRail from '../components/shop/ProductRail'
 import OrderSummary, { CouponBox } from '../components/shop/OrderSummary'
 import { StockLabel } from '../components/ProductCard'
+import { PincodeChecker } from '../components/shop/PincodeModal'
 import { products } from '../data/shop'
 import { useShop } from '../store/shopContext'
 import { inr, summarize } from '../utils/pricing'
@@ -27,8 +28,8 @@ export function QtyStepper({ value, max, onChange, size = 'md' }) {
 
 export default function Cart() {
   const navigate = useNavigate()
-  const { cartRows, setCartQty, removeFromCart, clearCart, toggleWishlist, inWishlist, coupon } = useShop()
-  const s = summarize(cartRows, coupon)
+  const { cartRows, setCartQty, removeFromCart, clearCart, toggleWishlist, inWishlist, coupon, pincode } = useShop()
+  const s = summarize(cartRows, coupon, pincode)
   const suggestions = products.filter((p) => !cartRows.some((r) => r.product.id === p.id) && p.stock > 0).sort((a, b) => b.sold - a.sold).slice(0, 10)
 
   const moveToWishlist = (id) => {
@@ -92,6 +93,10 @@ export default function Cart() {
                 <div className="rounded-xl border border-line bg-white p-5">
                   <p className="mb-3 font-bold text-heading">Apply coupon</p>
                   <CouponBox subtotal={s.subtotal} />
+                </div>
+                <div className="rounded-xl border border-line bg-white p-5">
+                  <p className="mb-3 font-bold text-heading">Delivery charges for your pincode</p>
+                  <PincodeChecker compact />
                 </div>
                 <OrderSummary s={s}>
                   <Button type="primary" size="large" block className="!mt-4" onClick={() => navigate('/checkout')}>

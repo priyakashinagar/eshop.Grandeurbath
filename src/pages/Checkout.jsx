@@ -27,10 +27,11 @@ function Step({ n, icon: Icon, title, done, children, extra }) {
   )
 }
 
-const payOptions = [
+const allPayOptions = [
   { value: 'razorpay', title: 'Pay online with Razorpay', text: 'UPI, debit card, credit card, net banking and wallets', icon: CreditCard, tags: ['UPI', 'Cards', 'Net Banking', 'Wallets'] },
   { value: 'cod', title: 'Cash on delivery', text: 'Pay in cash or UPI when the order arrives', icon: Banknote },
 ]
+const PIN = /^[1-9][0-9]{5}$/
 
 export default function Checkout() {
   const navigate = useNavigate()
@@ -40,8 +41,26 @@ export default function Checkout() {
   const [payment, setPayment] = useState('razorpay')
   const [placing, setPlacing] = useState(false)
   const [pinInfo, setPinInfo] = useState(pincode)
-  const s = summarize(cartRows, coupon)
-  const codAllowed = s.total <= delivery.codLimit
+  // Delivery charges depend on the address pincode (road distance from our warehouse), so they follow the field
+  const pinValue = Form.useWatch('pincode', form)
+  const pinForFreight = pinInfo && pinInfo.pincode === pinValue ? pinInfo : null
+  const s = summarize(cartRows, coupon, pinForFreight)
+  // Cash on delivery is off unless the admin turns it on
+  const payOptions = allPayOptions.filter((o) => o.value !== 'cod' || delivery.codEnabled)
+  const codAllowed = delivery.codEnabled && s.total <= delivery.codLimit
+  useEffect(() => {
+    if (!PIN.test(pinValue || '') || (pinInfo?.pincode === pinValue && pinInfo.units)) return
+    let live = true
+    checkPincode(pinValue).then((res) => {
+      if (!live) return
+      setPinInfo(res)
+      if (res.ok) setPincode(res)
+    })
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinValue])
   const last = orders[0]?.address
   const lastCustomer = orders[0]?.customer
 
@@ -53,7 +72,6 @@ export default function Checkout() {
     setPicked(a?._id || 'new')
     if (!a) return
     form.setFieldsValue({ line1: a.line1, landmark: a.landmark, city: a.city, state: a.state, pincode: a.pincode, gstin: a.gstin })
-    checkPincode(a.pincode).then((res) => res.ok && setPinInfo(res))
   }
   useEffect(() => {
     if (!user) return
@@ -101,17 +119,11 @@ export default function Checkout() {
     )
   }
 
-  const onPin = async (e) => {
-    const value = e.target.value
-    if (value.length !== 6) return
-    const res = await checkPincode(value)
-    if (res.ok) {
-      setPinInfo(res)
-      setPincode(res)
-    }
-  }
-
   const submit = async (v) => {
+    if (s.freightPending) {
+      message.warning(pinForFreight?.message || 'Please wait while we work out the delivery charges for your pincode')
+      return
+    }
     setPlacing(true)
     // Only ids and quantities are sent; the server works out prices, coupon and stock itself
     const res = await placeOrder({
@@ -208,7 +220,16 @@ export default function Checkout() {
                 </div>
               )}
 
-              <AddressFields onPincodeChange={onPin} pincodeExtra={pinInfo && <span className="text-xs font-semibold text-new">Delivery by {pinInfo.eta} to {pinInfo.city}</span>} />
+              <AddressFields
+                pincodeExtra={
+                  pinForFreight &&
+                  (pinForFreight.ok ? (
+                    <span className="text-xs font-semibold text-new">Delivery by {pinForFreight.eta} to {pinForFreight.city} · about {pinForFreight.km.toLocaleString('en-IN')} km · delivery charges {inr(s.shipping)}</span>
+                  ) : (
+                    <span className="text-xs font-semibold text-sale">{pinForFreight.message}</span>
+                  ))
+                }
+              />
               {user && picked === 'new' && (
                 <Checkbox checked={saveNew} onChange={(e) => setSaveNew(e.target.checked)} className="!text-sm">Save this address to my account</Checkbox>
               )}
@@ -262,8 +283,8 @@ export default function Checkout() {
               </div>
             </div>
             <OrderSummary s={s}>
-              <Button type="primary" size="large" block htmlType="submit" loading={placing} className="!mt-4" icon={<Lock size={16} />}>
-                {payment === 'cod' && codAllowed ? 'Place order' : `Pay ${inr(s.total)} and place order`}
+              <Button type="primary" size="large" block htmlType="submit" loading={placing} disabled={s.freightPending} className="!mt-4" icon={<Lock size={16} />}>
+                {s.freightPending ? 'Enter delivery pincode' : payment === 'cod' && codAllowed ? 'Place order' : `Pay ${inr(s.total)} and place order`}
               </Button>
               <p className="mt-2 text-center text-xs">By placing the order you agree to our <Link to="/policy/terms" className="font-bold text-primary-dark">Terms</Link> and <Link to="/policy/return-refund" className="font-bold text-primary-dark">Return policy</Link></p>
             </OrderSummary>
@@ -274,7 +295,7 @@ export default function Checkout() {
       <Modal open={placing} footer={null} closable={false} centered width={360}>
         <div className="py-6 text-center">
           <Spin size="large" />
-          <p className="mt-4 font-bold text-heading">{payment === 'cod' ? 'Placing your order...' : 'Processing payment...'}</p>
+          <p className="mt-4 font-bold text-heading">{payment === 'cod' && codAllowed ? 'Placing your order...' : 'Processing payment...'}</p>
           <p className="text-sm">Please do not close or refresh this page</p>
         </div>
       </Modal>

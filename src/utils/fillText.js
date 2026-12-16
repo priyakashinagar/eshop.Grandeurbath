@@ -10,9 +10,10 @@ export function fillText(text) {
     legal: company.legal,
     phone: company.phone,
     email: company.email,
-    freeAbove: money(delivery.freeAbove),
-    deliveryCharge: money(delivery.charge),
     codLimit: money(delivery.codLimit),
+    freightKmUnit: delivery.freightKmUnit,
+    freightPct: delivery.freightPct,
+    freightPerUnit: money(delivery.freightPerUnit),
     returnDays: delivery.returnDays,
   }
   return String(text ?? '').replace(/\{(\w+)\}/g, (m, k) => (values[k] ?? m))

@@ -15,7 +15,7 @@ import { inr, summarize } from '../utils/pricing'
 // The first line can be changed from the admin panel (store settings > announcement)
 const announcements = [
   delivery.announcement || 'Festive Sale is live: up to 40% off on bathroom products',
-  'Cash on delivery available · GST invoice with every order',
+  'Secure online payment · GST invoice with every order',
   'Use code WELCOME10 for 10% off on your first order',
 ]
 

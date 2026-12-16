@@ -20,9 +20,9 @@ const builtIn = [
     key: 'payment',
     label: 'Payment',
     items: [
-      { q: 'Which payment methods do you accept?', a: 'We accept UPI, debit cards, credit cards, net banking and wallets through Razorpay, and cash on delivery.' },
+      { q: 'Which payment methods do you accept?', a: 'We accept UPI, debit cards, credit cards, net banking and wallets through Razorpay.' },
       { q: 'Is online payment safe?', a: 'Yes. Payments are processed by Razorpay on a secure, PCI DSS compliant gateway. We never store your card details.' },
-      { q: 'Is cash on delivery available?', a: `Yes, cash on delivery is available for orders up to ₹${delivery.codLimit.toLocaleString('en-IN')} at most pincodes.` },
+      { q: 'Is cash on delivery available?', a: 'No. All orders are paid online through Razorpay (UPI, cards, net banking or wallets) when you place them.' },
       { q: 'Will I get a GST invoice?', a: 'Yes. Every order includes a GST invoice. Enter your GSTIN at checkout to claim input tax credit.' },
     ],
   },
@@ -30,7 +30,7 @@ const builtIn = [
     key: 'delivery',
     label: 'Shipping',
     items: [
-      { q: 'What are the delivery charges?', a: `Delivery is free on orders above ₹${delivery.freeAbove}. A flat ₹${delivery.charge} is charged on smaller orders.` },
+      { q: 'What are the delivery charges?', a: `Delivery charges depend on the road distance from our warehouse in Ghaziabad. For every ${delivery.freightKmUnit} km or part of it, we charge ${delivery.freightPct}% of the order value or ₹${delivery.freightPerUnit}, whichever is higher. Enter your pincode at checkout to see the exact charge.` },
       { q: 'How long does delivery take?', a: 'Delhi NCR orders arrive in 2 to 3 days. Most other cities take 4 to 7 days. Enter your pincode on any product to see the exact date.' },
       { q: 'Do you deliver large items like bathtubs and water tanks?', a: 'Yes. Large items are shipped with special packing. Our team calls you before delivery to confirm access to the site.' },
     ],

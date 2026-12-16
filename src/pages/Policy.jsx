@@ -22,7 +22,7 @@ const builtIn = {
     sections: [
       ['About these terms', `This website is operated by ${company.legal}. By using the website or placing an order you agree to these terms.`],
       ['Products and prices', 'We try to show accurate product details, images and prices. Colours may vary slightly on screen. All prices are in Indian Rupees and include GST unless stated.'],
-      ['Orders', 'An order is confirmed once payment is received or a cash on delivery order is accepted. We may cancel an order if a product is unavailable or a price was listed in error, with a full refund.'],
+      ['Orders', 'An order is confirmed once payment is received. We may cancel an order if a product is unavailable or a price was listed in error, with a full refund.'],
       ['Warranty', 'Products carry the manufacturer warranty mentioned on the product page, from the date of invoice.'],
       ['Governing law', 'These terms are governed by the laws of India. Courts at Ghaziabad, Uttar Pradesh have jurisdiction.'],
     ],
@@ -30,7 +30,7 @@ const builtIn = {
   shipping: {
     title: 'Shipping and Delivery Policy',
     sections: [
-      ['Delivery charges', `Delivery is free on orders above ₹${delivery.freeAbove}. Orders below this have a flat delivery charge of ₹${delivery.charge}.`],
+      ['Delivery charges', `Delivery charges depend on the road distance from our warehouse in Ghaziabad. For every ${delivery.freightKmUnit} km or part of it, we charge ${delivery.freightPct}% of the order value or ₹${delivery.freightPerUnit}, whichever is higher. Enter your pincode at checkout to see the exact charge.`],
       ['Delivery time', 'Orders are dispatched within 1 to 2 working days. Delhi NCR deliveries take 2 to 3 days and other cities usually 4 to 7 days. Remote areas may take longer.'],
       ['Large items', 'Bathtubs, vanities and water tanks are shipped with special packing. Our team will call you to confirm the delivery date and site access.'],
       ['Inspection', 'Please check the package at delivery. If it is damaged, note it on the delivery slip and contact us within 48 hours with photos.'],
@@ -42,7 +42,7 @@ const builtIn = {
       ['Replacement window', `Damaged, defective or wrong products can be returned or replaced within ${delivery.returnDays} days of delivery.`],
       ['Conditions', 'The product must be unused, uninstalled and in its original packing with all parts. Products that are installed, cut or custom ordered cannot be returned unless defective.'],
       ['How to request', `Go to My Orders or contact us at ${company.phone} or ${company.email} with your order ID and photos of the product.`],
-      ['Refunds', 'After we receive and check the product, refunds are made to the original payment method within 5 to 7 working days. Cash on delivery orders are refunded by bank transfer.'],
+      ['Refunds', 'After we receive and check the product, refunds are made to the original payment method within 5 to 7 working days.'],
     ],
   },
   cancellation: {

@@ -14,14 +14,21 @@ export function couponDiscount(code, subtotal) {
   return { ok: true, discount, message: `${c.code} applied. You save ${inr(discount)}` }
 }
 
+// Freight: x = road KM from our warehouse / 100, rounded up (at least 1; the server sends it as "units" for a pincode).
+// The charge is the higher of x * 2% of the order value and x * ₹50 (numbers from the admin settings).
+export const freightFor = (units, orderValue) =>
+  Math.round(Math.max((units * delivery.freightPct * orderValue) / 100, units * delivery.freightPerUnit))
+
 // rows: [{ product, qty }]. Prices are GST inclusive, GST is shown as a breakup.
-export function summarize(rows, couponCode) {
+// pin: the delivery pincode check ({ units, km }); without it the delivery charge is not known yet.
+export function summarize(rows, couponCode, pin) {
   const mrpTotal = rows.reduce((s, r) => s + r.product.mrp * r.qty, 0)
   const subtotal = rows.reduce((s, r) => s + r.product.price * r.qty, 0)
   const coupon = couponCode ? couponDiscount(couponCode, subtotal) : null
   const couponOff = coupon?.ok ? coupon.discount : 0
   const afterCoupon = subtotal - couponOff
-  const shipping = rows.length === 0 || afterCoupon >= delivery.freeAbove ? 0 : delivery.charge
+  const units = pin?.ok !== false && pin?.units
+  const shipping = rows.length && units ? freightFor(units, afterCoupon) : 0
   const total = afterCoupon + shipping
   const gst = Math.round(afterCoupon - afterCoupon / (1 + delivery.gstRate / 100))
   return {
@@ -36,6 +43,7 @@ export function summarize(rows, couponCode) {
     taxable: afterCoupon - gst,
     total,
     savings: mrpTotal - subtotal + couponOff,
-    freeShippingGap: shipping ? delivery.freeAbove - afterCoupon : 0,
+    freightPending: rows.length > 0 && !units, // pincode needed to work out the delivery charge
+    freightKm: units ? pin.km : null,
   }
 }
